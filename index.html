@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123b32">
+<meta name="description" content="Dancan's Bolts and Nuts wholesale management app">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Dancan's Bolts and Nuts</title>
+<style>
+:root{--green:#123b32;--green2:#1e6653;--gold:#e5b84b;--bg:#f3f5f3;--ink:#17231f;--muted:#68756f;--line:#e2e8e3;--white:#fff;--red:#b93838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:18px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:#d6e5de;margin-top:3px}
+nav{display:flex;gap:6px;overflow:auto;padding:9px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:66px;z-index:4}
+nav button{border:0;background:#edf2ee;padding:9px 12px;border-radius:20px;white-space:nowrap;color:var(--green);font-weight:650}
+nav button.active{background:var(--green);color:white}
+main{max-width:1050px;margin:auto;padding:15px}.page{display:none}.page.active{display:block}
+h2{font-size:20px;margin:8px 0 14px}h3{font-size:16px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 1px 2px #00005}
+.label{font-size:12px;color:var(--muted)}.value{font-size:21px;font-weight:800;margin-top:5px;overflow-wrap:anywhere}.green{color:var(--green2)}
+.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5ce;border-radius:9px;background:white;font:inherit;margin:4px 0 10px}
+label{font-size:12px;color:var(--muted);font-weight:650}
+button,.btn{border:0;border-radius:9px;background:var(--green);color:white;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
+button.secondary,.btn.secondary{background:#e9efeb;color:var(--green)}button.danger{background:#a83232}
+button.gold{background:var(--gold);color:#30250d}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.tablewrap{overflow:auto}.empty{padding:18px;color:var(--muted);text-align:center}
+.small{font-size:12px;color:var(--muted)}.actions{display:flex;gap:6px;flex-wrap:wrap}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.notice{background:#fff7df;border:1px solid #f0d78d;border-radius:10px;padding:11px;font-size:13px;color:#594718}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.page{display:none!important}#receiptPrint{display:block!important}.panel{border:0}}
+</style>
+</head>
+<body>
+<header><div class="brand">DANCAN'S BOLTS AND NUTS</div><div class="sub">Wholesale Manager · Nyamakima, Nairobi</div></header>
+<nav class="no-print" id="tabs">
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="products">Products</button><button data-page="sales">New Sale</button><button data-page="history">Sales</button><button data-page="expenses">Expenses</button><button data-page="reports">Reports</button><button data-page="settings">Settings</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Business overview</h2>
+<div class="grid">
+<div class="card"><div class="label">Today's sales</div><div class="value green" id="todaySales">Ksh 0</div></div>
+<div class="card"><div class="label">Today's gross profit</div><div class="value" id="todayProfit">Ksh 0</div></div>
+<div class="card"><div class="label">Products listed</div><div class="value" id="productCount">0</div></div>
+<div class="card"><div class="label">Low-stock products</div><div class="value" id="lowCount">0</div></div>
+<div class="card"><div class="label">Units in stock</div><div class="value" id="units">0</div></div>
+<div class="card"><div class="label">Stock cost value</div><div class="value" id="costValue">Ksh 0</div></div>
+<div class="card"><div class="label">Stock selling value</div><div class="value" id="sellValue">Ksh 0</div></div>
+<div class="card"><div class="label">Potential gross profit</div><div class="value green" id="potential">Ksh 0</div></div>
+</div>
+<div class="panel"><h3>Low stock alert</h3><div id="lowList" class="small">No low-stock products.</div></div>
+<div class="notice">Your records are saved on this device. Export a backup regularly, especially before changing or resetting your phone.</div>
+</section>
+
+<section id="products" class="page">
+<h2>Products & inventory</h2>
+<div class="panel">
+<h3 id="productFormTitle">Add a product</h3>
+<form id="productForm">
+<input type="hidden" id="editId">
+<div class="formgrid">
+<div><label>Product name *</label><input id="pName" required placeholder="e.g. M5 bolt"></div>
+<div><label>Category</label><input id="pCategory" placeholder="e.g. Bolts, tubes, glue"></div>
+<div><label>Unit</label><select id="pUnit"><option>Piece</option><option>Packet</option><option>Card</option><option>Dozen</option><option>Box</option><option>Carton</option><option>Pair</option><option>Kg</option><option>Metre</option><option>Other</option></select></div>
+<div><label>Opening / current quantity</label><input id="pQty" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Buying price per unit (Ksh)</label><input id="pCost" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Selling price per unit (Ksh)</label><input id="pPrice" type="number" min="0" step="0.01" value="0"></div>
+<div><label>Low-stock alert quantity</label><input id="pAlert" type="number" min="0" step="0.01" value="5"></div>
+</div>
+<div class="actions"><button type="submit">Save product</button><button type="button" class="secondary" id="cancelEdit">Clear</button></div>
+</form></div>
+<div class="panel"><div class="row"><h3>Product list</h3><input id="productSearch" placeholder="Search products..." style="max-width:260px"></div><div class="tablewrap"><table><thead><tr><th>Product</th><th>Qty</th><th>Buying</th><th>Selling</th><th>Stock cost</th><th>Actions</th></tr></thead><tbody id="productRows"></tbody></table></div></div>
+</section>
+
+<section id="sales" class="page">
+<h2>Record a sale</h2>
+<div class="panel">
+<form id="saleForm">
+<div class="formgrid">
+<div><label>Customer name</label><input id="customer" placeholder="Walk-in customer"></div>
+<div><label>Payment method</label><select id="payment"><option>Cash</option><option>M-Pesa (manual confirmation)</option><option>DTB Paybill (manual confirmation)</option><option>Credit</option></select></div>
+<div><label>Product</label><select id="saleProduct" required></select></div>
+<div><label>Quantity</label><input id="saleQty" type="number" min="0.01" step="0.01" value="1" required></div>
+<div><label>Selling price per unit (Ksh)</label><input id="salePrice" type="number" min="0" step="0.01" required></div>
+<div><label>M-Pesa / bank reference (if available)</label><input id="payRef" placeholder="Transaction code"></div>
+</div>
+<div class="row"><div class="card"><div class="label">Line total</div><div class="value" id="lineTotal">Ksh 0</div></div><div class="card"><div class="label">Available stock</div><div class="value" id="available">0</div></div></div>
+<button type="submit" style="width:100%;margin-top:12px">Complete sale & generate receipt</button>
+</form></div>
+<div class="notice">M-Pesa and DTB payments are recorded as selected, but this starter version does not yet verify payments automatically or connect to DTB/Safaricom APIs.</div>
+</section>
+
+<section id="history" class="page">
+<h2>Sales history</h2><div class="panel"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Receipt</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+</section>
+
+<section id="expenses" class="page">
+<h2>Business expenses</h2><div class="panel"><form id="expenseForm" class="formgrid">
+<div><label>Expense description</label><input id="eDesc" required placeholder="e.g. Transport"></div>
+<div><label>Amount (Ksh)</label><input id="eAmount" type="number" min="0.01" step="0.01" required></div>
+<div><label>Date</label><input id="eDate" type="date" required></div>
+<button type="submit">Save expense</button>
+</form></div><div class="panel"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div></div>
+</section>
+
+<section id="reports" class="page">
+<h2>Reports</h2><div class="panel"><div class="row"><div><label>From</label><input type="date" id="fromDate"></div><div><label>To</label><input type="date" id="toDate"></div><button id="runReport">Update report</button></div>
+<div class="grid">
+<div class="card"><div class="label">Sales total</div><div class="value" id="rSales">Ksh 0</div></div>
+<div class="card"><div class="label">Cost of goods sold</div><div class="value" id="rCost">Ksh 0</div></div>
+<div class="card"><div class="label">Gross profit</div><div class="value green" id="rProfit">Ksh 0</div></div>
+<div class="card"><div class="label">Expenses</div><div class="value" id="rExpenses">Ksh 0</div></div>
+<div class="card"><div class="label">Net profit estimate</div><div class="value green" id="rNet">Ksh 0</div></div>
+</div>
+<div class="actions" style="margin-top:14px"><button id="exportCsv" class="secondary">Export sales CSV</button><button id="backup" class="secondary">Download full backup</button><label class="btn secondary" style="display:inline-block">Restore backup<input id="restore" type="file" accept="application/json" hidden></label></div>
+<p class="small">Profit is estimated from the buying cost saved on each sale, less recorded expenses. It excludes tax, fees and other unrecorded costs.</p>
+</div></section>
+
+<section id="settings" class="page">
+<h2>Settings</h2>
+<div class="panel"><h3>Business details</h3><label>Business name</label><input id="bizName" value="Dancan's Bolts and Nuts"><label>Location</label><input id="bizLocation" value="Nyamakima, Nairobi"><label>Phone number (optional)</label><input id="bizPhone" placeholder="Business phone"><label>DTB Paybill (for display on receipts)</label><input id="paybill" placeholder="Enter your DTB Paybill number"><button id="saveSettings">Save settings</button></div>
+<div class="panel"><h3>Data management</h3><p class="small">Data is stored locally in this browser on this phone. It is not yet synchronised to cloud storage.</p><button class="danger" id="clearData">Delete all app data</button></div>
+</section>
+
+<section id="receiptPrint" class="page"><div class="panel" id="receiptContent"></div><div class="no-print actions"><button onclick="window.print()">Print / Save as PDF</button><button class="secondary" id="receiptBack">Back</button></div></section>
+</main>
+<footer>Dancan's Bolts and Nuts · Wholesale Manager</footer>
+<script>
+const KEY='dancan_wholesale_v1';
+let db=load(), lastReceipt=null;
+function fresh(){return {products:[],sales:[],expenses:[],settings:{name:"Dancan's Bolts and Nuts",location:"Nyamakima, Nairobi",phone:"",paybill:""}}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function money(n){return 'Ksh '+Number(n||0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dateISO(d=new Date()){return d.toISOString().slice(0,10)}
+function showPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='reports')runReport()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+function resetProduct(){productForm.reset();editId.value='';pQty.value=0;pCost.value=0;pPrice.value=0;pAlert.value=5;productFormTitle.textContent='Add a product'}
+function renderProducts(){
+ const q=productSearch.value.toLowerCase();let list=db.products.filter(p=>(p.name+' '+p.category).toLowerCase().includes(q));
+ productRows.innerHTML=list.map(p=>`<tr><td><b>${esc(p.name)}</b><div class="small">${esc(p.category)} · ${esc(p.unit)}</div></td><td>${p.qty}</td><td>${money(p.cost)}</td><td>${money(p.price)}</td><td>${money(p.qty*p.cost)}</td><td><div class="actions"><button class="secondary" onclick="editProduct('${p.id}')">Edit</button><button class="secondary" onclick="addStock('${p.id}')">+ Stock</button><button class="danger" onclick="deleteProduct('${p.id}')">Delete</button></div></td></tr>`).join('')||'<tr><td colspan="6" class="empty">No products added yet.</td></tr>';
+ saleProduct.innerHTML='<option value="">Choose product</option>'+db.products.map(p=>`<option value="${p.id}">${esc(p.name)} — ${p.qty} ${esc(p.unit)} available</option>`).join('');
+}
+productForm.onsubmit=e=>{e.preventDefault();let id=editId.value;let p={id:id||crypto.randomUUID(),name:pName.value.trim(),category:pCategory.value.trim(),unit:pUnit.value,qty:+pQty.value,cost:+pCost.value,price:+pPrice.value,alert:+pAlert.value};if(id){let old=db.products.find(x=>x.id===id);p.qty=+pQty.value;Object.assign(old,p)}else db.products.push(p);save();resetProduct()};
+function editProduct(id){let p=db.products.find(x=>x.id===id);if(!p)return;editId.value=id;pName.value=p.name;pCategory.value=p.category;pUnit.value=p.unit;pQty.value=p.qty;pCost.value=p.cost;pPrice.value=p.price;pAlert.value=p.alert;productFormTitle.textContent='Edit product';showPage('products');window.scrollTo(0,0)}
+function addStock(id){let p=db.products.find(x=>x.id===id);let qty=prompt('Quantity received for '+p.name+':');if(qty===null)return;let n=Number(qty);if(!Number.isFinite(n)||n<=0)return alert('Enter a valid quantity.');p.qty+=n;save()}
+function deleteProduct(id){if(confirm('Delete this product? Past sales will remain in reports.')){db.products=db.products.filter(p=>p.id!==id);save()}}
+cancelEdit.onclick=resetProduct;productSearch.oninput=renderProducts;
+function updateLine(){let p=db.products.find(x=>x.id===saleProduct.value);salePrice.value=p?p.price:'';available.textContent=p?p.qty:0;lineTotal.textContent=money((+saleQty.value||0)*(+salePrice.value||0))}
+saleProduct.onchange=updateLine;saleQty.oninput=updateLine;salePrice.oninput=updateLine;
+saleForm.onsubmit=e=>{e.preventDefault();let p=db.products.find(x=>x.id===saleProduct.value),qty=+saleQty.value,price=+salePrice.value;if(!p)return alert('Choose a product.');if(qty<=0||price<0)return alert('Enter valid quantity and price.');if(qty>p.qty)return alert('Not enough stock. Available: '+p.qty+' '+p.unit);let total=qty*price;let s={id:crypto.randomUUID(),receipt:'DBN-'+Date.now().toString().slice(-8),date:new Date().toISOString(),customer:customer.value.trim()||'Walk-in customer',payment:payment.value,ref:payRef.value.trim(),items:[{name:p.name,unit:p.unit,qty,price,cost:p.cost}],total,cost:qty*p.cost,profit:total-qty*p.cost};p.qty-=qty;db.sales.unshift(s);save();saleForm.reset();saleQty.value=1;renderProducts();updateLine();makeReceipt(s);};
+function makeReceipt(s){lastReceipt=s;receiptContent.innerHTML=`<div style="text-align:center"><h2>${esc(db.settings.name)}</h2><div>${esc(db.settings.location)}</div>${db.settings.phone?'<div>'+esc(db.settings.phone)+'</div>':''}<h3>SALES RECEIPT</h3></div><hr><p><b>Receipt:</b> ${s.receipt}<br><b>Date:</b> ${new Date(s.date).toLocaleString()}<br><b>Customer:</b> ${esc(s.customer)}<br><b>Payment:</b> ${esc(s.payment)}${s.ref?'<br><b>Reference:</b> '+esc(s.ref):''}</p><table><thead><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody>${s.items.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty} ${esc(i.unit)}</td><td>${money(i.price)}</td><td>${money(i.qty*i.price)}</td></tr>`).join('')}</tbody></table><h3 style="text-align:right">TOTAL: ${money(s.total)}</h3><hr><p style="text-align:center">Thank you for your business!</p>${db.settings.paybill?'<p style="text-align:center">DTB Paybill: '+esc(db.settings.paybill)+'</p>':''}`;showPage('receiptPrint')}
+receiptBack.onclick=()=>showPage('history');
+function renderSales(){salesRows.innerHTML=db.sales.map(s=>`<tr><td>${new Date(s.date).toLocaleDateString()}</td><td>${s.receipt}</td><td>${esc(s.customer)}</td><td>${s.items.map(i=>esc(i.name)+' × '+i.qty).join('<br>')}</td><td>${money(s.total)}</td><td>${esc(s.payment)}</td><td><button class="secondary" onclick="reprint('${s.id}')">Receipt</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">No sales recorded.</td></tr>'}
+function reprint(id){let s=db.sales.find(x=>x.id===id);if(s)makeReceipt(s)}
+expenseForm.onsubmit=e=>{e.preventDefault();db.expenses.unshift({id:crypto.randomUUID(),desc:eDesc.value.trim(),amount:+eAmount.value,date:eDate.value});save();expenseForm.reset();eDate.value=dateISO()};
+function renderExpenses(){expenseRows.innerHTML=db.expenses.map(x=>`<tr><td>${x.date}</td><td>${esc(x.desc)}</td><td>${money(x.amount)}</td><td><button class="danger" onclick="deleteExpense('${x.id}')">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No expenses recorded.</td></tr>'}
+function deleteExpense(id){if(confirm('Delete this expense?')){db.expenses=db.expenses.filter(x=>x.id!==id);save()}}
+function runReport(){let a=fromDate.value||'0000-01-01',b=toDate.value||'9999-12-31';let ss=db.sales.filter(s=>s.date.slice(0,10)>=a&&s.date.slice(0,10)<=b),ee=db.expenses.filter(x=>x.date>=a&&x.date<=b);let sales=ss.reduce((n,s)=>n+s.total,0),cost=ss.reduce((n,s)=>n+s.cost,0),ex=ee.reduce((n,x)=>n+x.amount,0);rSales.textContent=money(sales);rCost.textContent=money(cost);rProfit.textContent=money(sales-cost);rExpenses.textContent=money(ex);rNet.textContent=money(sales-cost-ex)}
+runReport.onclick=runReport;
+function renderDashboard(){let today=dateISO(),ss=db.sales.filter(s=>s.date.slice(0,10)===today),sales=ss.reduce((n,s)=>n+s.total,0),profit=ss.reduce((n,s)=>n+s.profit,0);let units=db.products.reduce((n,p)=>n+p.qty,0),cv=db.products.reduce((n,p)=>n+p.qty*p.cost,0),sv=db.products.reduce((n,p)=>n+p.qty*p.price,0),low=db.products.filter(p=>p.qty<=p.alert);todaySales.textContent=money(sales);todayProfit.textContent=money(profit);productCount.textContent=db.products.length;lowCount.textContent=low.length;document.getElementById('units').textContent=units.toLocaleString();costValue.textContent=money(cv);sellValue.textContent=money(sv);potential.textContent=money(sv-cv);lowList.innerHTML=low.length?low.map(p=>`${esc(p.name)}: ${p.qty} ${esc(p.unit)} remaining`).join('<br>'):'No low-stock products.'}
+function render(){renderProducts();renderSales();renderExpenses();renderDashboard();bizName.value=db.settings.name;bizLocation.value=db.settings.location;bizPhone.value=db.settings.phone;paybill.value=db.settings.paybill}
+saveSettings.onclick=()=>{db.settings={name:bizName.value.trim()||"Dancan's Bolts and Nuts",location:bizLocation.value.trim(),phone:bizPhone.value.trim(),paybill:paybill.value.trim()};save();alert('Settings saved.')};
+exportCsv.onclick=()=>{let rows=[['Date','Receipt','Customer','Product','Quantity','Unit','Unit price','Total','Cost','Profit','Payment','Reference']];db.sales.forEach(s=>s.items.forEach(i=>rows.push([s.date,s.receipt,s.customer,i.name,i.qty,i.unit,i.price,i.qty*i.price,i.qty*i.cost,(i.qty*i.price)-(i.qty*i.cost),s.payment,s.ref])));download('sales.csv',rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+backup.onclick=()=>download('dancans-wholesale-backup.json',JSON.stringify(db,null,2),'application/json');
+restore.onchange=async()=>{let f=restore.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.products||!x.sales||!x.expenses)throw Error();if(confirm('Replace current records with this backup?')){db=x;save();alert('Backup restored.')}}catch(e){alert('That backup file is not valid.')}restore.value=''};
+function download(name,data,type){let blob=new Blob([data],{type}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+clearData.onclick=()=>{if(confirm('This permanently deletes all products, sales and expenses on this device. Download a backup first. Continue?')){db=fresh();save();resetProduct()}};
+eDate.value=dateISO();fromDate.value=new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);toDate.value=dateISO();render();if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
